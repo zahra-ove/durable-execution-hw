@@ -1,0 +1,26 @@
+name: dbos-workflow-lab
+services:
+  app:
+    build: .
+    image: dbos-workflow-lab:local
+    pull_policy: never
+    volumes:
+      - ./data:/data
+    environment:
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      MODEL: ${MODEL:-gpt-4o-mini}
+    command: ["demo"]
+
+  viewer:
+    image: dbos-workflow-lab:local
+    pull_policy: never
+    depends_on:
+      app:
+        condition: service_completed_successfully
+    entrypoint: ["datasette"]
+    command: ["serve", "/data/dbos.sqlite", "/data/desk.sqlite", "--host", "0.0.0.0", "--port", "8001"]
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - ./data:/data
